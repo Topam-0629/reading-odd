@@ -13,7 +13,7 @@ const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platfor
 /* ---------- 저장: 이 기기(localStorage·IndexedDB) + 비공개 GitHub 저장소(공유·백업) ----------
    책 내용(문제·정답·해설 이미지)과 기록은 비공개 저장소에만 있고, 이 공개 페이지에는 없다.
    토큰은 이 기기 브라우저에만 저장된다(공부 계획 앱과 같은 주소라 그 토큰을 같이 쓴다). */
-const REPO = 'Topam-0629/mt-odd-data';
+const REPO = 'Topam-0629/study-planner-data'; const PRE = 'mt/';   // 계획 앱 비공개 저장소의 mt/ 폴더(계획 앱 토큰 그대로 사용)
 const API = (location.hostname === 'localhost' && localStorage.getItem('mt-api')) || 'https://api.github.com';
 function token() {
   try { const t = localStorage.getItem('mt-gh-token'); if (t) return t; } catch { }
@@ -24,7 +24,7 @@ function ghErr(r) { const e = new Error('GitHub ' + r.status); e.status = r.stat
 function ghFetch(path, { method = 'GET', raw = false, body } = {}) {
   const h = { Authorization: 'Bearer ' + token(), Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   if (body) h['Content-Type'] = 'application/json';
-  const enc = path.split('/').map(encodeURIComponent).join('/');
+  const enc = (PRE + path).split('/').map(encodeURIComponent).join('/');
   return fetch(`${API}/repos/${REPO}/contents/${enc}${method === 'GET' ? '?ref=main&t=' + Date.now() : ''}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
 }
 function b64enc(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
@@ -543,7 +543,7 @@ async function boot() {
   try {
     [probs, days, ans] = await Promise.all(['problems.json', 'days.json', 'answers.json'].map(f => getAsset(f, { fresh: true }).then(r => r.json())));
   } catch (e) {
-    if (e.status === 401 || e.status === 403 || e.status === 404) return viewSetup(e.status === 401 ? '토큰이 맞지 않아요(만료됐을 수 있어요).' : '이 토큰으로는 자료 저장소(mt-odd-data)를 열 수 없어요.');
+    if (e.status === 401 || e.status === 403 || e.status === 404) return viewSetup(e.status === 401 ? '토큰이 맞지 않아요(만료됐을 수 있어요).' : '이 토큰으로는 계획 앱 저장소(study-planner-data)를 열 수 없어요.');
     throw e;
   }
   D.list = probs.problems; D.dims = probs.dims || {}; D.types = probs.types;
@@ -557,11 +557,11 @@ async function boot() {
 function viewSetup(msg) {
   setHeader('처음 설정', null); hideToolbar();
   app.innerHTML = `<div class="sum">${msg ? `<p style="color:var(--ng)"><b>${esc(msg)}</b></p>` : ''}
-  <p>문제와 기록은 <b>비공개 저장소 mt-odd-data</b>에 있어서, 들어갈 수 있는 GitHub 토큰이 필요해요. 토큰은 이 기기 브라우저에만 저장돼요.</p>
+  <p>문제와 기록은 <b>계획 앱 비공개 저장소(study-planner-data)의 mt 폴더</b>에 있어서, 들어갈 수 있는 GitHub 토큰이 필요해요. 토큰은 이 기기 브라우저에만 저장돼요.</p>
   <p><b>가장 쉬운 방법</b> — 공부 계획 앱 토큰에 이 저장소를 추가하기(한 번만):</p>
   <ol style="line-height:1.7;padding-left:20px">
    <li><a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener">GitHub 토큰 설정</a>을 열고 계획 앱에 쓰는 토큰을 누르기</li>
-   <li><b>Edit</b> → Repository access에서 <b>mt-odd-data</b>를 추가 (권한 Contents: Read and write 그대로)</li>
+   <li><b>Edit</b> → Repository access에서 <b>study-planner-data</b>가 들어 있는지 확인 (권한 Contents: Read and write 그대로)</li>
    <li><b>Update</b> 누르고 이 페이지를 새로고침</li>
   </ol>
   <p class="muted small">계획 앱을 이 기기에서 쓰고 있으면 그 토큰을 자동으로 같이 써요. 다른 토큰을 쓰려면 아래에 붙여 넣으세요.</p>
