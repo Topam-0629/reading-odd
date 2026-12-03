@@ -1,5 +1,5 @@
 // 껍데기(HTML·JS·CSS)만 캐시. 책 자료는 앱이 비공개 저장소에서 받아 따로 캐시한다.
-const C = 'mt-shell-v3';
+const C = 'mt-shell-v4';
 const FILES = ['./', './index.html', './app.js', './style.css'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });

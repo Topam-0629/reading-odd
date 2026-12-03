@@ -97,3 +97,4 @@ table.keytbl td,table.keytbl th{border:1px solid var(--line);padding:4px 6px;tex
   #toolbar .tb-toggle{padding:0 6px;font-size:13px}
   .answers button{height:50px;font-size:22px}
 }
+.chips a.tip{background:#eef4ff;border-color:#b6cdfb;color:#1f6feb;font-weight:600}
