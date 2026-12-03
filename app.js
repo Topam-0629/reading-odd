@@ -66,7 +66,8 @@ async function getAsset(path, { fresh = false } = {}) {
 }
 async function assetURL(path) {
   if (blobURLs.has(path)) return blobURLs.get(path);
-  const p = getAsset(path).then(r => r.blob()).then(b => URL.createObjectURL(b));
+  const type = /\.png$/i.test(path) ? 'image/png' : /\.jpe?g$/i.test(path) ? 'image/jpeg' : /\.webp$/i.test(path) ? 'image/webp' : '';
+  const p = getAsset(path).then(r => r.arrayBuffer()).then(b => URL.createObjectURL(new Blob([b], { type })));
   blobURLs.set(path, p); p.catch(() => blobURLs.delete(path));
   return p;
 }
